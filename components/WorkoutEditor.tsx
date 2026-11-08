@@ -169,6 +169,7 @@ export default function WorkoutEditor({
   const handleSave = async () => {
     if (draft.length === 0 || saving) return;
     setSaving(true);
+    setAllowLeave(true);
     try {
       const y = selectedDate.getFullYear();
       const m = String(selectedDate.getMonth() + 1).padStart(2, '0');
@@ -179,6 +180,7 @@ export default function WorkoutEditor({
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error) {
       console.error(error);
+      setAllowLeave(false);
       Alert.alert(
         'Ошибка',
         'Не удалось сохранить тренировку. Попробуйте ещё раз.',
