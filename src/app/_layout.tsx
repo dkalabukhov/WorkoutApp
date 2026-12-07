@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { Suspense } from 'react';
+import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 async function initDatabase(db: any) {
@@ -33,6 +34,7 @@ export default function RootLayout() {
         onInit={initDatabase}
         useSuspense
       >
+        <StatusBar style='light' />
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name='(tabs)' />
           <Stack.Screen
