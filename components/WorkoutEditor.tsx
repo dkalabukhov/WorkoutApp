@@ -3,7 +3,10 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import * as Haptics from 'expo-haptics';
 import { useNavigation, usePreventRemove } from 'expo-router';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { getWorkoutCountByDate } from '../api/workouts';
 import {
   Alert,
   FlatList,
@@ -53,6 +56,8 @@ export default function WorkoutEditor({
   const [datePickerVisible, setDatePickerVisible] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
   const [allowLeave, setAllowLeave] = useState(false);
+  const db = useSQLiteContext();
+  const [workoutCount, setWorkoutCount] = useState(0);
 
   useEffect(() => {
     setDraft(initialExercises);
@@ -81,6 +86,35 @@ export default function WorkoutEditor({
       },
     ]);
   });
+
+  useFocusEffect(
+  useCallback(() => {
+    let isActive = true;
+
+    const loadWorkoutCount = async () => {
+      try {
+        const year = selectedDate.getFullYear();
+        const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+        const day = String(selectedDate.getDate()).padStart(2, '0');
+        const dateStr = `${year}-${month}-${day}`;
+
+        const count = await getWorkoutCountByDate(db, dateStr);
+
+        if (isActive) {
+          setWorkoutCount(count);
+        }
+      } catch (error) {
+        console.error('Ошибка загрузки количества тренировок:', error);
+      }
+    };
+
+    loadWorkoutCount();
+
+    return () => {
+      isActive = false;
+    };
+  }, [db, selectedDate]),
+);
 
   const handleCancel = () => {
     if (!hasChanges) {
@@ -230,10 +264,8 @@ export default function WorkoutEditor({
             <Ionicons name='chevron-down' size={20} color={colors.accent} />
           </Pressable>
           <Text style={styles.headerSub}>
-            {weekday} ·{' '}
-            {isEmpty
-              ? 'пусто'
-              : `${draft.length} ${plural(draft.length, ['упражнение', 'упражнения', 'упражнений'])}`}
+            {weekday} · {workoutCount}{' '}
+            {plural(workoutCount, ['тренировка', 'тренировки', 'тренировок'])}
           </Text>
         </View>
 

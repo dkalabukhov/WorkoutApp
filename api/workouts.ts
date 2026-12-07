@@ -123,3 +123,15 @@ export async function deleteWorkout(
 ): Promise<void> {
   await db.runAsync('DELETE FROM workouts WHERE id = ?', [id]);
 }
+
+export async function getWorkoutCountByDate(
+  db: SQLiteDatabase,
+  date: string,
+): Promise<number> {
+  const result = await db.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) as count FROM workouts WHERE date = ?',
+    [date],
+  );
+
+  return result?.count ?? 0;
+}
